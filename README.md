@@ -68,6 +68,11 @@ The native `Ctrl-\ Ctrl-N` also returns to Normal mode. Leader mappings work
 in Normal mode. Opening, reopening, and switching deliberately enter Normal
 mode; resizing preserves the current mode and editing focus.
 
+The title bar marks the selected terminal with brackets, for example
+`[1 powershell]`, using the theme's `Title` highlight. Other terminal names
+use the gray `NonText` highlight. Override `TermsTitleActive` and
+`TermsTitleInactive` to customize these colors.
+
 ## Manager
 
 Run `:Terms manage` to manage the current project's terminals. The list shows

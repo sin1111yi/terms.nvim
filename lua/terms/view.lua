@@ -4,7 +4,8 @@ local M = { windows = {}, buffers = {}, popups = {}, visible = false, generation
 local title_ns = vim.api.nvim_create_namespace('terms.title')
 
 function M.highlights()
-  for name, link in pairs({ Normal = 'NormalFloat', Border = 'FloatBorder', Title = 'StatusLine', Active = 'Title', Inactive = 'Comment' }) do
+  for name, link in pairs({ Normal = 'NormalFloat', Border = 'FloatBorder', Title = 'StatusLine',
+    Active = 'Title', Inactive = 'Comment', TitleActive = 'Title', TitleInactive = 'NonText' }) do
     vim.api.nvim_set_hl(0, 'Terms' .. name, { default = true, link = link })
   end
   vim.api.nvim_set_hl(0, 'TermsShade', { default = true, bg = '#000000' })
@@ -82,15 +83,16 @@ end
 
 local function label(group, active, width)
   local prefix = ' ' .. vim.fs.basename(group.root) .. ' | '
-  local out, used = { { prefix, 'TermsInactive' } }, vim.fn.strdisplaywidth(prefix)
+  local out, used = { { prefix, 'TermsTitleInactive' } }, vim.fn.strdisplaywidth(prefix)
   local ordered = { active }
   for _, term in ipairs(group.terms) do if term ~= active then ordered[#ordered + 1] = term end end
   for index, term in ipairs(ordered) do
-    local text = string.format(' %s%d %s%s ', term.id == active.id and '*' or '', term.id,
-      term.name, term.status == 'exited' and (' [exit ' .. tostring(term.exit_code) .. ']') or '')
+    local name = string.format('%d %s', term.id, term.name)
+    if term.id == active.id then name = '[' .. name .. ']' end
+    local text = ' ' .. name .. (term.status == 'exited' and (' [exit ' .. tostring(term.exit_code) .. ']') or '') .. ' '
     local size = vim.fn.strdisplaywidth(text)
-    if index > 1 and used + size > width then out[#out + 1] = { ' ... ', 'TermsInactive' }; break end
-    out[#out + 1] = { text, term.id == active.id and 'TermsActive' or 'TermsInactive' }
+    if index > 1 and used + size > width then out[#out + 1] = { ' ... ', 'TermsTitleInactive' }; break end
+    out[#out + 1] = { text, term.id == active.id and 'TermsTitleActive' or 'TermsTitleInactive' }
     used = used + size
   end
   return out
